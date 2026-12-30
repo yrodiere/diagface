@@ -1,0 +1,65 @@
+name: Publish diagface
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, e.g. 1.2.0'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
+
+jobs:
+  package:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - name: Derive watch version from the tag
+        run: scripts/release-version "$RELEASE_TAG" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@v5
+      - name: Build release PBW
+        run: |
+          uv tool install --python 3.13 pebble-tool
+          "$HOME/.local/bin/pebble" sdk install 4.44
+          "$HOME/.local/bin/pebble" build
+          test "$(unzip -p build/diagface.pbw appinfo.json | jq -er .versionLabel)" = "$DIAGFACE_VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diagface-release
+          path: build/diagface.pbw
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'workflow_dispatch'
+      - uses: actions/download-artifact@v4
+        with:
+          name: diagface-release
+          path: dist
+      - name: Tag the packaged commit
+        if: github.event_name == 'workflow_dispatch'
+        run: git push origin "$GITHUB_SHA:refs/tags/$RELEASE_TAG"
+      - name: Publish watchface
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "diagface ${RELEASE_TAG#v}" --generate-notes \
+            dist/diagface.pbw

@@ -1,0 +1,3 @@
+I reimplemented Blockface for my own use, especially to display readings from Pebble plugins. If you’re looking for a neat, well-maintained watchface, I recommend the original [Blockface](https://apps.repebble.com/blockface_68f5327e7d70d40009d21a5a).
+
+diagface displays large diagonal hours and minutes on Pebble Time 2 and Pebble 2 Duo. The two opposite corners show the date, weather, or readings from installed Pebble plugins. Assign readings to individual rows or combine two rows for a larger field. Choose a clock typeface and stroke width and preview them on your watch before saving.

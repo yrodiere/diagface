@@ -3,6 +3,7 @@
 #
 # Feel free to customize this to your needs.
 #
+import base64
 import os.path
 
 top = '.'
@@ -24,6 +25,14 @@ def configure(ctx):
 
 
 def build(ctx):
+    for platform in ctx.env.TARGET_PLATFORMS:
+        screenshot = ctx.path.find_node('appstore/{}_diagface.png'.format(platform))
+        url = 'data:image/png;base64,' + base64.b64encode(screenshot.read('rb')).decode('ascii')
+        env = ctx.all_envs[platform]
+        info = dict(env.PROJECT_INFO, images={'list': url, 'screenshot': url})
+        if 'DIAGFACE_VERSION' in os.environ:
+            info['versionLabel'] = os.environ['DIAGFACE_VERSION']
+        env.PROJECT_INFO = info
     ctx.load('pebble_sdk')
 
     build_worker = os.path.exists('worker_src')

@@ -1,6 +1,8 @@
 # diagface
 
-diagface is a plugin-extensible Pebble watchface inspired by Blockface’s diagonal layout. The hours sit at the upper left and the minutes at the lower right. Plugins are the intended way to extend the face, so expect fewer built-in settings. For the original experience, use Blockface.
+I reimplemented Blockface for my own use, especially to display readings from Pebble plugins. If you’re looking for a neat, well-maintained watchface, I recommend the original [Blockface](https://apps.repebble.com/blockface_68f5327e7d70d40009d21a5a).
+
+The hours sit at the upper left and the minutes at the lower right. Plugins are the intended way to extend the face, so expect fewer built-in settings.
 
 Open the watchface settings in the Pebble mobile app to assign a built-in clock field or an installed plugin’s reading to a row. Each corner has four rows. Combine rows 1–2 or 3–4 to enlarge a reading, and split the pair to restore its individual assignments.
 
@@ -16,6 +18,12 @@ pebble install --emulator emery --vnc
 ```
 
 See the [verification skill](.agents/skills/pebble-verify/SKILL.md) for logs, screenshots and interaction checks, and the [Pebble SDK documentation](https://developer.repebble.com/) for the C API.
+
+### Builds and releases
+
+Pull requests and pushes to main build the watchface and check its default clock on the Time 2 and Duo emulators. Download the PBW from the workflow’s `pebble-build` artifact. Configure the GitHub `release` environment to allow the branch `main` and tags matching `v*`.
+
+After CI passes on `main`, open **Actions → Publish diagface → Run workflow**, select **main**, and enter a version without the `v` (for example, `1.2.0`). The workflow builds the PBW, tags the exact commit it packaged, and publishes the GitHub release. Pushing a version tag such as `v1.2.0` also starts a release. A successful release triggers Pebble Appstore publication of the same bundle. See the [store setup and listing](appstore/README.md).
 
 ### Finding your way around
 

@@ -1,0 +1,39 @@
+name: Publish to Pebble Appstore
+
+on:
+  workflow_run:
+    workflows: [Publish diagface]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.event.workflow_run.conclusion == 'success' && (github.event.workflow_run.event == 'push' || (github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main')) && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: diagface-release
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: dist
+      - uses: astral-sh/setup-uv@v5
+      - name: Publish the released PBW
+        run: |
+          pbw=dist/diagface.pbw
+          version=$(unzip -p "$pbw" appinfo.json | jq -er .versionLabel)
+          uvx --python 3.13 --from pebble-tool==5.5.1 pebble publish \
+            --non-interactive --is-published --pbw "$pbw" --version "$version" \
+            --name "diagface" \
+            --source "https://github.com/yrodiere/diagface" \
+            --description "$(cat appstore/description.txt)" \
+            --screenshots appstore/*_diagface.png --replace-screenshots

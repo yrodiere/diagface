@@ -1,7 +1,10 @@
 {
   "name": "diagface",
-  "author": "MakeAwesomeHappen",
-  "version": "1.0.0",
+  "author": "yrodiere",
+  "version": "0.0.0",
+  "description": "My personal reimplementation of Blockface for Pebble plugin integration. For a neat, well-maintained watchface, I recommend the original Blockface: https://apps.repebble.com/blockface_68f5327e7d70d40009d21a5a",
+  "repository": "github:yrodiere/diagface",
+  "homepage": "https://github.com/yrodiere/diagface#readme",
   "keywords": ["pebble-app"],
   "license": "Apache-2.0",
   "private": true,
